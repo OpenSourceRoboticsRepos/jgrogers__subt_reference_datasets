@@ -425,7 +425,7 @@ HandleReport(const std::tuple<double, std::string, tf::Stamped<tf::Point>> &repo
     bool local_frame_good = true;
     try {
       tfL.waitForTransform(std::get<2>(report).frame_id_, map_frame,
-			   std::get<2>(report).stamp_, ros::Duration(0.5));
+			   std::get<2>(report).stamp_, ros::Duration(1.5));
       tfL.lookupTransform(std::get<2>(report).frame_id_, map_frame,
 			  std::get<2>(report).stamp_, local_transf);
     } catch (const tf::TransformException &ex) {
@@ -471,7 +471,7 @@ HandleReport(const std::tuple<double, std::string, tf::Stamped<tf::Point>> &repo
     bool global_frame_good = true;
     try {
       tfL.waitForTransform(std::get<2>(report).frame_id_, "darpa",
-                           std::get<2>(report).stamp_, ros::Duration(0.5));
+                           std::get<2>(report).stamp_, ros::Duration(1.5));
       tfL.lookupTransform(std::get<2>(report).frame_id_, "darpa",
                           std::get<2>(report).stamp_, global_transf);
     } catch (const tf::TransformException &ex) {

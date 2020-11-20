@@ -10,6 +10,8 @@ Panels:
         - /CameraOverlay1
         - /Camera1
         - /Camera1/Visibility1
+        - /RobotModel1
+        - /PointCloud21
       Splitter Ratio: 0.6006709933280945
     Tree Height: 1082
   - Class: rviz/Selection
@@ -39,140 +41,19 @@ Visualization Manager:
   Class: ""
   Displays:
     - Class: rviz/TF
-      Enabled: true
+      Enabled: false
       Frame Timeout: 15
       Frames:
         All Enabled: true
-        darpa:
-          Value: true
-        global:
-          Value: true
-        imu_link:
-          Value: true
-        map:
-          Value: true
-        odom:
-          Value: true
-        sherman/base:
-          Value: true
-        sherman/base_footprint:
-          Value: true
-        sherman/base_link:
-          Value: true
-        sherman/boson_forward_link:
-          Value: true
-        sherman/boson_up_link:
-          Value: true
-        sherman/imu_link:
-          Value: true
-        sherman/imu_link_ned:
-          Value: true
-        sherman/inertial_link:
-          Value: true
-        sherman/map:
-          Value: true
-        sherman/microstrain_link:
-          Value: true
-        sherman/multisense/accel:
-          Value: true
-        sherman/multisense/center_bottom_led_frame:
-          Value: true
-        sherman/multisense/center_top_led_frame:
-          Value: true
-        sherman/multisense/gyro:
-          Value: true
-        sherman/multisense/head:
-          Value: true
-        sherman/multisense/head_hokuyo_frame:
-          Value: true
-        sherman/multisense/hokuyo_link:
-          Value: true
-        sherman/multisense/left_camera_frame:
-          Value: true
-        sherman/multisense/left_camera_optical_frame:
-          Value: true
-        sherman/multisense/left_led_frame:
-          Value: true
-        sherman/multisense/mag:
-          Value: true
-        sherman/multisense/motor:
-          Value: true
-        sherman/multisense/right_camera_frame:
-          Value: true
-        sherman/multisense/right_camera_optical_frame:
-          Value: true
-        sherman/multisense/right_led_frame:
-          Value: true
-        sherman/multisense/spindle:
-          Value: true
-        sherman/multisense_link:
-          Value: true
-        sherman/odom:
-          Value: true
-        sherman/ouster_imu:
-          Value: true
-        sherman/ouster_lidar:
-          Value: true
-        sherman/ouster_link:
-          Value: true
-        sherman/sensor_plate_link:
-          Value: true
       Marker Scale: 1
       Name: TF
       Show Arrows: true
       Show Axes: true
       Show Names: true
       Tree:
-        map:
-          darpa:
-            {}
-          sherman/odom:
-            sherman/base:
-              sherman/base_link:
-                sherman/base_footprint:
-                  {}
-                sherman/imu_link:
-                  sherman/imu_link_ned:
-                    {}
-                sherman/inertial_link:
-                  {}
-                sherman/sensor_plate_link:
-                  sherman/boson_forward_link:
-                    {}
-                  sherman/boson_up_link:
-                    {}
-                  sherman/microstrain_link:
-                    {}
-                  sherman/multisense_link:
-                    sherman/multisense/head:
-                      sherman/multisense/accel:
-                        {}
-                      sherman/multisense/center_bottom_led_frame:
-                        {}
-                      sherman/multisense/center_top_led_frame:
-                        {}
-                      sherman/multisense/gyro:
-                        {}
-                      sherman/multisense/left_camera_frame:
-                        sherman/multisense/left_camera_optical_frame:
-                          sherman/multisense/motor:
-                            {}
-                      sherman/multisense/left_led_frame:
-                        {}
-                      sherman/multisense/mag:
-                        {}
-                      sherman/multisense/right_camera_frame:
-                        sherman/multisense/right_camera_optical_frame:
-                          {}
-                      sherman/multisense/right_led_frame:
-                        {}
-                  sherman/ouster_link:
-                    sherman/ouster_imu:
-                      {}
-                    sherman/ouster_lidar:
-                      {}
+        {}
       Update Interval: 0
-      Value: true
+      Value: false
     - Alpha: 0.699999988079071
       Class: rviz/Map
       Color Scheme: map
@@ -242,7 +123,7 @@ Visualization Manager:
       Marker Topic: /sherman/robot_marker
       Name: Marker
       Namespaces:
-        "": true
+        {}
       Queue Size: 100
       Value: true
     - Class: camera_plugins/CameraOverlay
@@ -250,7 +131,7 @@ Visualization Manager:
       Image Topic: /sherman/multisense/left/image_rect_color
       Name: CameraOverlay
       Overlay Alpha: 1
-      Overlay Scale: 1
+      Overlay Scale: 1.5
       Overlay x: 0
       Overlay y: 0
       Queue Size: 2
@@ -273,10 +154,58 @@ Visualization Manager:
         Map: true
         Marker: true
         MarkerArray: true
+        PointCloud2: true
         PoseArray: false
+        RobotModel: true
         TF: false
         Value: true
       Zoom Factor: 1
+    - Alpha: 1
+      Class: rviz/RobotModel
+      Collision Enabled: false
+      Enabled: true
+      Links:
+        All Links Enabled: true
+        Expand Joint Details: false
+        Expand Link Details: false
+        Expand Tree: false
+        Link Tree Style: ""
+      Name: RobotModel
+      Robot Description: /sherman/robot_description
+      TF Prefix: sherman
+      Update Interval: 0
+      Value: true
+      Visual Enabled: true
+    - Alpha: 1
+      Autocompute Intensity Bounds: true
+      Autocompute Value Bounds:
+        Max Value: 10
+        Min Value: -10
+        Value: true
+      Axis: Z
+      Channel Name: intensity
+      Class: rviz/PointCloud2
+      Color: 255; 255; 255
+      Color Transformer: Intensity
+      Decay Time: 0
+      Enabled: true
+      Invert Rainbow: false
+      Max Color: 255; 255; 255
+      Max Intensity: 3785.795654296875
+      Min Color: 0; 0; 0
+      Min Intensity: 0
+      Name: PointCloud2
+      Position Transformer: XYZ
+      Queue Size: 10
+      Selectable: true
+      Size (Pixels): 3
+      Size (m): 0.009999999776482582
+      Style: Points
+      Topic: /sherman/assembled_cloud_lowres
+      Unreliable: false
+      Use Fixed Frame: true
+      Use rainbow: true
+      Value: true
   Enabled: true
   Global Options:
     Background Color: 100; 100; 100
@@ -304,26 +233,26 @@ Visualization Manager:
   Value: true
   Views:
     Current:
-      Class: rviz/ThirdPersonFollower
-      Distance: 25.334074020385742
+      Class: rviz/XYOrbit
+      Distance: 36.708778381347656
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
         Stereo Focal Distance: 1
         Swap Stereo Eyes: false
         Value: false
       Focal Point:
-        X: -3.582277297973633
-        Y: 2.3298628330230713
-        Z: -1.239776611328125e-5
+        X: -26.452972412109375
+        Y: -9.484542846679688
+        Z: -8.358124432561453e-7
       Focal Shape Fixed Size: true
       Focal Shape Size: 0.05000000074505806
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Pitch: 0.4452035427093506
+      Pitch: 0.8747979402542114
       Target Frame: sherman/base
-      Value: ThirdPersonFollower (rviz)
-      Yaw: 2.0974819660186768
+      Value: XYOrbit (rviz)
+      Yaw: 4.426185607910156
     Saved: ~
 Window Geometry:
   Camera:

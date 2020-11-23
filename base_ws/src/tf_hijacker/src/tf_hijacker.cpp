@@ -166,7 +166,9 @@ void tf_recvd(const tf::tfMessageConstPtr& msg) {
 int main(int argc, char** argv) {
   ros::init(argc,argv, "tf_hijacker");
   ros::NodeHandle nh_("~");
+  bool latched=false;
 
+  nh_.param("latched", latched, false);
   std::vector<ros::Subscriber> cmd_vel_subs;
   XmlRpc::XmlRpcValue switcheroos;
   if (nh_.getParam("switcheroos", switcheroos) && switcheroos.getType() == XmlRpc::XmlRpcValue::TypeArray) {
@@ -223,6 +225,6 @@ int main(int argc, char** argv) {
     ++i;
   } while (good);
   sub = nh_.subscribe<tf::tfMessage>("/tf_remap", 100, tf_recvd);
-  pub = nh_.advertise<tf::tfMessage>("/tf",100);
+  pub = nh_.advertise<tf::tfMessage>("/tf",100, latched);
   ros::spin();
 }

@@ -1,0 +1,58 @@
+# SubT Reference Datasets (ICRA 2020, "Test Your SLAM! The SubT-Tunnel dataset and metric for
+# mapping", Rogers et al.) - replication image for the artifact-scoring / RMSE metric.
+#
+# Builds the whole analysis workspace (subt_artifact_report = subt_scoring_node, tf_hijacker,
+# imu_reframer, urban_ckt_launch, tunnel_ckt_launch, packbot_visualization, ...) on ROS 1 Melodic, CPU only.
+# The upstream docker/subt_reference_datasets_*/Dockerfile files are kept untouched.
+#
+# Build (from the repository root):
+#   docker build --progress=plain -f docker/Dockerfile.demo -t osrr/jgrogers__subt_reference_datasets:demo .
+#
+# Demo (headless, self-terminating). The published bags are 6-33 GB, so the demo downloads only the
+# first 1.85 GB of the Urban-circuit bag a_lvl_1.bag (HTTP range request; covers the first ~205 s:
+# the 4 DARPA-frame fiducials and the first coded artifact, a vent), rebuilds the bag index
+# (rosbag reindex), then runs the upstream launch
+#   roslaunch urban_ckt_launch remap.launch bag:=a_lvl_1.bag odom_only:=true course:=alpha config:=2
+#             initialize_flat:=true rviz:=false
+# i.e. the paper's "odometry only" baseline scored by subt_scoring_node against the ground-truth
+# artifact positions. It also runs the package's gtest (relative_metric-test). Keep /data on the host
+# so the download happens once:
+#   docker run --rm --name osrr_subt -e NVIDIA_VISIBLE_DEVICES=void -e ROS_MASTER_PORT=11740 \
+#       -v /path/to/subt_data:/data osrr/jgrogers__subt_reference_datasets:demo
+#   -> prints the scoring table and "[demo] RESULT: PASS|FAIL"
+#
+# Env options: RATE (bag play rate, default 1.0), BAG_BYTES (prefix size, default 1850000000),
+#   FULL_BAG=1 (use a complete /data/a_lvl_1.bag you downloaded yourself; the run scores all 15 reports).
+FROM ros:melodic-perception-bionic
+
+ENV DEBIAN_FRONTEND=noninteractive
+# The ROS apt signing key baked into old images expired in 2025: refresh it.
+RUN rm -f /etc/apt/sources.list.d/ros*.list \
+    && apt-get update && apt-get install -y --no-install-recommends curl ca-certificates gnupg \
+    && curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key -o /usr/share/keyrings/ros-archive-keyring.gpg \
+    && echo "deb [signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http://packages.ros.org/ros/ubuntu bionic main" > /etc/apt/sources.list.d/ros1.list \
+    && apt-get update && apt-get install -y --no-install-recommends \
+        python-catkin-tools \
+        ros-melodic-apriltag \
+        ros-melodic-static-transform-mux \
+        ros-melodic-tf-conversions \
+        ros-melodic-topic-tools \
+        ros-melodic-dynamic-reconfigure \
+        ros-melodic-cmake-modules \
+        ros-melodic-visualization-msgs \
+        libgtest-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /ws/analysis_ws
+COPY analysis_ws/src /ws/analysis_ws/src
+COPY data /ws/data
+RUN . /opt/ros/melodic/setup.sh \
+    && catkin init \
+    && catkin config --extend /opt/ros/melodic --merge-devel --cmake-args -DCMAKE_BUILD_TYPE=Release \
+    && catkin build -j3 --no-status \
+    && catkin build -j3 --no-status subt_artifact_report --no-deps --make-args tests
+
+COPY docker/demo /ws/demo
+RUN chmod +x /ws/demo/*.sh
+ENV ROS_MASTER_PORT=11311
+CMD ["/ws/demo/run_demo.sh"]
